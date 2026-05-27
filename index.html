@@ -5,40 +5,122 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unlimited Textbox</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: Arial, sans-serif;
-            margin: 20px;
-            text-align: center;
+            background: #f5f5f5;
+            padding: 20px;
         }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 24px;
+            color: #222;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .box-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .box-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
         textarea {
-            width: 80%;
-            height: 300px;
-            font-size: 16px;
+            width: 100%;
+            height: 280px;
+            font-size: 14px;
             padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
             resize: vertical;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #888;
+        }
+
+        .stats {
+            font-size: 12px;
+            color: #777;
+            display: flex;
+            gap: 16px;
+        }
+
+        .stats span b {
+            color: #333;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
-    <h2>Unlimited Textbox</h2>
-    <textarea id="unlimitedTextbox"></textarea>
-    <p>Character Count: <span id="charCount">0</span></p>
 
-    <script>
-        const textbox = document.getElementById("unlimitedTextbox");
-        const charCountDisplay = document.getElementById("charCount");
+<h1>Unlimited Textbox</h1>
 
-        // Update character count
-        textbox.addEventListener("input", () => {
-            charCountDisplay.textContent = textbox.value.length;
-            localStorage.setItem("savedText", textbox.value);
-        });
+<div class="grid" id="grid"></div>
 
-        // Load saved text from local storage
-        window.addEventListener("load", () => {
-            textbox.value = localStorage.getItem("savedText") || "";
-            charCountDisplay.textContent = textbox.value.length;
-        });
-    </script>
+<script>
+    const COLLECTION_COUNT = 5;
+
+    function createBox(index) {
+        const id = `box${index}`;
+
+        const card = document.createElement('div');
+        card.className = 'box-card';
+
+        card.innerHTML = `
+            <span class="box-label">Collection ${index}</span>
+            <textarea id="${id}" placeholder="Paste or type collection ${index} data here…"></textarea>
+            <div class="stats">
+                <span><b id="${id}_chars">0</b> characters</span>
+                <span><b id="${id}_words">0</b> words</span>
+                <span><b id="${id}_lines">0</b> lines</span>
+            </div>
+        `;
+
+        document.getElementById('grid').appendChild(card);
+
+        const textarea = document.getElementById(id);
+        const charsEl  = document.getElementById(`${id}_chars`);
+        const wordsEl  = document.getElementById(`${id}_words`);
+        const linesEl  = document.getElementById(`${id}_lines`);
+
+        function updateStats() {
+            const v = textarea.value;
+            charsEl.textContent = v.length;
+            wordsEl.textContent = v.trim() === '' ? 0 : v.trim().split(/\s+/).length;
+            linesEl.textContent = v === '' ? 0 : v.split('\n').length;
+        }
+
+        textarea.addEventListener('input', updateStats);
+    }
+
+    for (let i = 1; i <= COLLECTION_COUNT; i++) {
+        createBox(i);
+    }
+</script>
+
 </body>
 </html>
